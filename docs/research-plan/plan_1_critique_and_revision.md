@@ -154,20 +154,43 @@ law isn't clean → appendix atlas; paper stands on A+C.
 - ✅ **[FIXED]** B1, B2 (landmine portion), M2, M3 (partial), M4 — the reproduced false-significance
   and provenance-pooling silent killers (`867ab52`), with 7 regression tests.
 
-### Needs your go-ahead, then build (design-coupled)
-1. **M1 — bind the split hash at fit time** (leakage safety; affects all claims). *Do first.*
-2. **B3 — redefine `depth*`** as saturation/commitment-onset; validate on synthetic (onset ≠
-   plateau-end) under both curve shapes; report sign-robustness across the definition.
-3. **B4/C-R3 — within-architecture-first depth reporting**; cross-model demoted + relabelled.
-4. **A#7/A#8 — depth-sign nulls** (equal-depth plant → Δℓ≈0 calibration; late-saturating surrogate;
-   truth↔score role permutation) added to the ext-smoke gate; move Δℓ significance to a cluster-
-   permutation null.
-5. **B5/M7 — confidently-wrong slice as the centerpiece**, powered at freeze (Tsuboyama).
-6. **M6 — sequence-identity assertion** at every residue join; real structure-numbered ESM3 token map.
-7. **M5 — dictionary comparison on the identity axis across a frontier** (width,k × ≥5 seeds).
-8. **M3 [PREREG] — cluster-count power threshold** (~100–150 non-redundant clusters), config-driven.
-9. Minors: single Δℓ estimand; experiment RNG via `rng_for`; `struct_entropy` caveat in the paper;
-   heatmap row-key `target_key`.
+### Built after the re-centering was greenlit (all pushed to `epistemic-geometry` main)
+The reframe in §3 was approved; the weight-free build list executed in order, each track its own
+commit, full suite green (now **123 tests + ext-smoke GO**) at every step:
+
+1. ✅ **M1 — split hash bound at fit time** (`b949657`). Verbs load the cache manifest's split_hash,
+   hard-stop before any fit on disagreement, refuse an unverifiable split. Leakage safety enforced.
+2. ✅ **B3 — `depth*` is now commitment/saturation-onset** (`7782e44`), not peak-argmax. Validated on
+   synthetic that onset ≠ plateau-end; `frac` exposed for sign-robustness. The sign artifact is gone.
+3. ✅ **B4/C-R3 — within-architecture reporting** (`a8b2572`). Both Δℓ legs decoded from the same
+   stack; per-model rows; cross-model = sign-consistency, never a cross-architecture subtraction;
+   score leg explicitly labelled external/borrowed; heatmap keyed on provenance.
+4. ✅ **A#7/A#8 — depth-sign null** (`0b1123c`). Equal-depth plant ⇒ Δℓ≈0, CI includes zero, NOT
+   significant (observed −0.004, CI [−0.014,+0.008]) — the type-I control the depth claim lacked,
+   alongside the planted-separation positive control.
+5. ✅ **M6 — sequence-identity assertion at the join** (`b949657`). Constant-offset mis-joins (which
+   passed Jaccard) now raise; ESM3 carries its input sequence as AA identity (real author numbering
+   left as an explicit TODO(weights)).
+6. ✅ **M5 — dictionary comparison on the identity frontier** (`7417c0f`). Judged on
+   identity-up-to-isometry across a rate–distortion frontier (width,k × ≥5 seeds, mean−2SD), not one
+   reconstruction point. Honest finding: a resourced SAE nearly matches the block's identity but only
+   by spending 20–80 % more bits → rate-distortion dominance ("geometry wins per bit").
+7. ✅ **M3 — cluster-count power threshold** (`fd47dbb`). Underpowered now gates on non-redundant
+   held-out clusters; real config pre-registers min_clusters=120 (~100–150 band).
+   Also, the earlier correctness pass (`867ab52`): B1/B2 false-significance landmines, M2 Holm
+   double-dip, M4 provenance pooling — with 7 regression tests.
+
+**B5/M7 — confidently-wrong slice as the centerpiece — is WEIGHT-DEPENDENT** (needs real activations
++ the DeLong-powered slice at split-freeze); the weight-free scaffold (MPU-0 trust-residual
+reproduction) is in place and exercised by the gate. It runs when weights land.
+
+### Remaining minors (low-risk; tracked, not yet done)
+- Experiment-script module-global RNG → thread `rng_for` (cosmetic; reproduction already guarded by
+  exact-order replay).
+- `struct_entropy` is the softmax of the same late head — add the caveat in the paper (it is not an
+  independently-early confidence), not a code change.
+- Single Δℓ estimand: `est` is the fit_seed[0] point + cluster-bootstrap CI (one estimand);
+  `sign_stable` is a reported diagnostic over seeds — judged adequate, left as-is.
 
 ### At weights-time (unchanged, boundary facts still `[U]`)
 Confirm the `# TODO(weights)` constants (ESM3 d_model/n_layers/seq-only pLDDT; Boltz-2 layer
@@ -175,16 +198,20 @@ count/affinity source/hook points; AF3/Protenix output schemas), then run the re
 
 ---
 
-## 5. The one decision I need from you
+## 5. Decision (made) & current state
 
-Everything above is a correctness/design consequence of the three reviews **except one genuine
-scientific choice that is yours:**
+**Decision:** re-center on the causal/identifiability triad (C1 identity + C2 wrap-around + C3 trust
+axis / confidently-wrong), demote the cross-architecture depth law to a within-architecture
+supporting analysis, make the confidently-wrong slice the centerpiece. ✅ *Approved and executed.*
 
-> **Re-center the paper on the causal/identifiability triad (C1 + C2 + C3), demote the
-> cross-architecture depth law to a within-architecture supporting analysis, and make the
-> confidently-wrong slice the centerpiece?**
+**State of the weight-free pipeline:** all design-coupled fixes in §4 are built, tested, and pushed
+to `epistemic-geometry` main (123 tests + ext-smoke GO). The depth-law instrument is now sound
+(commitment-onset depth*, type-I-controlled significance, within-architecture framing, cluster-level
+power, leakage bound at fit time, sequence-safe joins); the identity comparison is on the
+rate-distortion frontier; the causal triad's scaffold is in place.
 
-This is what all three reviewers, the plan's own `§15`, and I independently recommend. If yes, I
-execute the `§4` build list in order. If you'd rather keep the depth law as the headline, I can — but
-then B3/B4/A#7/A#8 become mandatory *and* the cross-architecture commensurability (B4) has no clean
-answer, which is why I don't recommend it.
+**What's left is weights-gated**, not design-open: confirm the `# TODO(weights)` boundary facts as
+each real adapter lands (ESM3 d_model/n_layers/seq-only pLDDT; Boltz-2 layer count/affinity
+source/hook points; AF3/Protenix output schemas), then run C1/C2/C3 on real activations with the
+confidently-wrong slice powered at split-freeze. The three remaining code *minors* (above) are
+low-risk and do not gate the real run.
